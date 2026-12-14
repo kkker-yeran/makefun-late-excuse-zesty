@@ -19,6 +19,10 @@ def validate_entry(text):
         raise ValueError(f"entry must be at most {MAX_ENTRY_LENGTH} characters")
     if "\n" in text or "\r" in text:
         raise ValueError("entry must be a single line")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in text):
+        raise ValueError("entry must not contain control characters")
+    if "  " in text:
+        raise ValueError("entry must not contain consecutive spaces")
     return text
 
 
@@ -40,7 +44,11 @@ def main(argv=None):
     except Exception as exc:
         print(f"error: failed to write entry to {args.output}: {exc}", file=sys.stderr)
         return 1
-    print(f"wrote {len(text)} characters ({len(text.encode('utf-8'))} bytes) to {args.output}")
+    words = len(text.split())
+    print(
+        f"wrote {len(text)} characters ({len(text.encode('utf-8'))} bytes, "
+        f"{words} words) to {args.output}"
+    )
     return 0
 
 
